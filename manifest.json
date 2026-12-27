@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Growtopia Block-to-Seed Receipt & Stock App",
+  "short_name": "GT Nota",
+  "description": "Nota jasa tukar block ke seed, stok, rate gems, dan kalkulator WL/DL/BGL.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07110f",
+  "theme_color": "#07110f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

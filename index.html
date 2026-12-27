@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Growtopia Block-to-Seed Receipt & Stock App</title>
+<meta name="description" content="Nota jasa tukar block ke seed, stok, rate gems, dan kalkulator WL/DL/BGL.">
+<meta name="theme-color" content="#07110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GT Nota">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{--bg:#07110f;--card:#0e1c1a;--card2:#132623;--line:#23403b;--text:#e6f4f1;--mute:#8fb0a9;--em:#10d9a0;--cy:#22d3ee;--red:#fb7185;--amber:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:40px}
+header{padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#0b2b23,#07202a)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.05rem;background:linear-gradient(90deg,var(--em),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{font-size:.78rem;color:var(--mute)}
+.wrap{max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto}
+nav button{flex:1 0 auto;min-width:0;font-size:.8rem;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);padding:12px 8px}
+nav button.active{color:var(--em);border-bottom-color:var(--em)}
+main{padding:12px}
+.tab{display:none}.tab.active{display:block}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:.95rem;margin-bottom:10px;color:var(--cy)}
+.row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:8px}
+label{display:block;font-size:.74rem;color:var(--mute);min-width:0}
+input,select,textarea{width:100%;margin-top:3px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:16px}
+textarea{resize:vertical;min-height:56px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+input[type=file]{display:none}
+button{font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:9px;padding:10px 12px}
+button.primary{background:linear-gradient(90deg,var(--em),var(--cy));color:#03211a;border:0}
+button.danger{color:var(--red);border-color:#5b2531}
+button.small{padding:6px 10px;font-size:.76rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stats{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}
+.stat{background:var(--card2);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.stat span{display:block;font-size:.7rem;color:var(--mute)}
+.stat b{font-size:.98rem;color:var(--em)}
+.alert{border:1px solid var(--amber);background:#2a2108;color:#fde68a;border-radius:10px;padding:8px 10px;font-size:.82rem;margin:8px 0}
+.alert:empty{display:none}
+.note{font-size:.76rem;color:var(--mute);margin-top:6px}
+.list{display:grid;gap:8px}
+.entry{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.84rem;overflow-wrap:anywhere}
+.entry.cancelled{opacity:.55}
+.neg{color:var(--red)}
+.tag{font-size:.68rem;border:1px solid var(--red);color:var(--red);border-radius:99px;padding:1px 7px;margin-left:6px}
+/* Nota */
+#receipt{background:#fdfdf8;color:#14201d;border-radius:8px;padding:18px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;max-width:420px;margin:0 auto;position:relative;overflow-wrap:anywhere}
+#receipt .c{text-align:center}
+#receipt .title{font-weight:700;font-size:15px}
+#receipt hr{border:0;border-top:1px dashed #6b7f7a;margin:8px 0}
+#receipt .kv{display:flex;justify-content:space-between;gap:10px}
+#receipt .kv span:last-child{text-align:right;min-width:0}
+#receipt .strong{font-weight:700;font-size:14px}
+#receipt .stamp{border:2px dashed #b45309;color:#b45309;text-align:center;font-weight:700;padding:3px;margin-bottom:8px}
+#modal{position:fixed;inset:0;background:#000d;z-index:50;display:none;overflow:auto;padding:16px;text-align:center}
+#modal.show{display:block}
+#modal img{max-width:100%;height:auto;margin:10px auto;display:block}
+#modal textarea{height:60vh}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--em);color:#03211a;font-weight:600;padding:10px 16px;border-radius:99px;font-size:.84rem;z-index:60;display:none;max-width:90vw;text-align:center}
+@media print{
+  @page{margin:8mm}
+  body{background:#fff;padding:0}
+  header,nav,.no-print,#modal,#toast{display:none!important}
+  main{padding:0}
+  .tab{display:none!important}
+  #tab-nota{display:block!important}
+  .grid,.grid.two{display:block}
+  .card{background:none;border:0;padding:0}
+  #receipt{box-shadow:none;border-radius:0;background:#fff;color:#000;max-width:80mm;margin:0 auto;padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Growtopia Block-to-Seed Receipt & Stock App</h1>
+      <p>Nota jasa tukar block → seed, stok otomatis, WL/DL/BGL</p>
+    </div>
+    <button id="btnInstall" class="small" hidden>Install</button>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <button data-tab="nota" class="active">Nota</button>
+    <button data-tab="stok">Stok</button>
+    <button data-tab="kalk">Kalkulator</button>
+    <button data-tab="riwayat">Riwayat</button>
+    <button data-tab="data">Data</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= NOTA ================= -->
+<section id="tab-nota" class="tab active">
+<div class="grid two">
+  <form id="txForm" class="card no-print" autocomplete="off">
+    <h2>Transaksi Baru</h2>
+    <div class="row">
+      <label>Tanggal & jam<input type="datetime-local" id="fDate" required></label>
+      <label>Nomor nota<input id="fNo" maxlength="30" required></label>
+    </div>
+    <div class="row">
+      <label>GrowID / nama pembeli<input id="fBuyer" maxlength="40" placeholder="GrowID pembeli"></label>
+      <label>World / lokasi trade<input id="fWorld" maxlength="40" placeholder="Nama world"></label>
+    </div>
+    <div class="row">
+      <label>Nama seller<input id="fSeller" maxlength="40" placeholder="GrowID seller"></label>
+      <label>Jenis item<select id="fItem"></select></label>
+    </div>
+    <div class="row">
+      <label>Block disetor pembeli<input id="fBlock" inputmode="numeric"></label>
+      <label>Seed yang diberikan<input id="fSeed" inputmode="numeric"></label>
+    </div>
+    <div class="row">
+      <label>Mode tarif jasa
+        <select id="fMode">
+          <option value="per1000">WL per 1.000 block</option>
+          <option value="flat">Flat (WL per nota)</option>
+          <option value="percent">Persentase nilai block</option>
+        </select>
+      </label>
+      <label><span id="lblRate">Tarif (WL per 1.000 block)</span><input id="fRate" inputmode="decimal"></label>
+      <label id="wrapBpw" hidden>Harga block (block per 1 WL)<input id="fBpw" inputmode="decimal"></label>
+    </div>
+    <div class="row">
+      <label>Diskon<input id="fDisc" inputmode="decimal"></label>
+      <label>Jenis diskon
+        <select id="fDiscType"><option value="wl">WL</option><option value="pct">Persen (%)</option></select>
+      </label>
+      <label>Pembulatan
+        <select id="fRound">
+          <option value="ceil">Ke atas (1 WL)</option>
+          <option value="near">Terdekat (1 WL)</option>
+          <option value="floor">Ke bawah (1 WL)</option>
+          <option value="ceil5">Ke atas (5 WL)</option>
+          <option value="ceil10">Ke atas (10 WL)</option>
+          <option value="none">Tanpa pembulatan</option>
+        </select>
+      </label>
+    </div>
+    <label>Catatan<textarea id="fNotes" maxlength="300"></textarea></label>
+    <div class="stats" id="txStats"></div>
+    <div class="alert" id="txAlert" role="alert"></div>
+    <div class="btns">
+      <button type="submit" class="primary">Simpan Nota & Update Stok</button>
+      <button type="button" id="btnSample">Muat contoh</button>
+      <button type="button" id="btnNew">Kosongkan</button>
+    </div>
+  </form>
+
+  <div class="card">
+    <h2 class="no-print">Nota Virtual</h2>
+    <div id="receipt"></div>
+    <div class="btns no-print">
+      <button type="button" class="primary" id="btnPrint">Cetak / Save PDF</button>
+      <button type="button" id="btnCopy">Salin Teks</button>
+      <button type="button" id="btnPng">Unduh PNG</button>
+      <button type="button" id="btnBack" hidden>Kembali ke draf</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= STOK ================= -->
+<section id="tab-stok" class="tab">
+<div class="grid two">
+  <div class="card">
+    <h2>Stok Saat Ini (bisa diedit kapan saja)</h2>
+    <div class="list" id="stockList"></div>
+  </div>
+  <form class="card" id="itemForm" autocomplete="off">
+    <h2>Tambah Jenis Block Baru</h2>
+    <div class="row">
+      <label>Nama block<input id="nBlock" maxlength="30" placeholder="mis. Dirt" required></label>
+      <label>Nama seed<input id="nSeed" maxlength="30" placeholder="kosong = Nama + Seed"></label>
+    </div>
+    <div class="row">
+      <label>Stok block awal<input id="nBlockStock" inputmode="numeric" value="0"></label>
+      <label>Stok seed awal<input id="nSeedStock" inputmode="numeric" value="0"></label>
+    </div>
+    <button class="primary" type="submit">Tambah item</button>
+  </form>
+</div>
+</section>
+
+<!-- ================= KALKULATOR ================= -->
+<section id="tab-kalk" class="tab">
+<div class="grid two">
+  <div class="card">
+    <h2>Konversi WL ↔ DL ↔ BGL</h2>
+    <div class="row">
+      <label>WL<input id="cWL" inputmode="decimal"></label>
+      <label>DL<input id="cDL" inputmode="decimal"></label>
+      <label>BGL<input id="cBGL" inputmode="decimal"></label>
+    </div>
+    <p class="note" id="cBreak"></p>
+    <p class="note">1 DL = 100 WL · 1 BGL = 100 DL = 10.000 WL</p>
+  </div>
+
+  <div class="card">
+    <h2>Rate Gems</h2>
+    <div class="row">
+      <label>Format rate
+        <select id="gMode">
+          <option value="gpw">Gems per 1 WL</option>
+          <option value="wpg">X WL per Y Gems</option>
+        </select>
+      </label>
+      <label id="wrapGwl" hidden>Jumlah WL<input id="gWL" inputmode="decimal"></label>
+      <label><span id="lblGems">Gems per 1 WL</span><input id="gGems" inputmode="decimal"></label>
+    </div>
+    <p class="note" id="gInfo"></p>
+    <div class="row" style="margin-top:8px">
+      <label>WL<input id="gcWL" inputmode="decimal"></label>
+      <label>Estimasi Gems<input id="gcGems" inputmode="decimal"></label>
+    </div>
+    <p class="note">Nilai awal 2.000 Gems/WL hanya contoh. Sesuaikan dengan rate pasar Anda.</p>
+  </div>
+
+  <div class="card">
+    <h2>Simulasi Sebelum Buat Nota</h2>
+    <div class="row">
+      <label>Jenis item<select id="sItem"></select></label>
+      <label>Jumlah block<input id="sBlock" inputmode="numeric" value="10.000"></label>
+      <label>Yield seed (%)<input id="sYield" inputmode="decimal" value="27"></label>
+    </div>
+    <div class="stats" id="sStats"></div>
+    <p class="note">Tarif, diskon, dan pembulatan mengikuti isian di tab Nota. Yield adalah perkiraan Anda, hasil sebenarnya bisa berbeda.</p>
+    <div class="btns"><button type="button" class="primary" id="btnUseSim">Pakai di form nota</button></div>
+  </div>
+</div>
+</section>
+
+<!-- ================= RIWAYAT ================= -->
+<section id="tab-riwayat" class="tab">
+  <div class="card">
+    <h2>Riwayat Transaksi</h2>
+    <label>Cari nomor nota / pembeli / world<input id="hSearch" type="search"></label>
+    <div class="stats" id="hStats"></div>
+    <div class="list" id="history"></div>
+  </div>
+</section>
+
+<!-- ================= DATA ================= -->
+<section id="tab-data" class="tab">
+  <div class="card">
+    <h2>Backup & Reset</h2>
+    <p class="note">Data hanya tersimpan di browser perangkat ini (localStorage). Export secara berkala sebagai cadangan.</p>
+    <div class="btns">
+      <button type="button" class="primary" id="btnExport">Export JSON</button>
+      <button type="button" id="btnImport">Import JSON</button>
+      <button type="button" class="danger" id="btnReset">Reset semua data</button>
+    </div>
+    <input type="file" id="fileImport" accept=".json,application/json">
+  </div>
+</section>
+</main>
+
+<div id="modal"><button type="button" id="btnClose" class="primary">Tutup</button><div id="modalBody"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Util ---------- */
+var KEY = 'gt-b2s-receipt-v1';
+var WL_DL = 100, WL_BGL = 10000;
+var $ = function(id){ return document.getElementById(id); };
+var nf = new Intl.NumberFormat('id-ID', {maximumFractionDigits:2});
+var fmt = function(n){ return nf.format(n); };
+var r2 = function(n){ return Math.round((n + Number.EPSILON) * 100) / 100; };
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+/* Format angka Indonesia: 10.000 = sepuluh ribu, 2,5 = dua setengah */
+function num(v){
+  var s = String(v == null ? '' : v).replace(/\s/g,'');
+  if (!s) return NaN;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g,'').replace(',', '.');
+  else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+  return /^-?(\d+(\.\d*)?|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+function intVal(v){
+  var n = num(v);
+  return Number.isSafeInteger(n) && n >= 0 ? n : NaN;
+}
+function optNum(v){ return String(v).trim() === '' ? 0 : num(v); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function pad(n, l){ return String(n).padStart(l || 2, '0'); }
+function nowLocal(){
+  var d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function fmtDate(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || '');
+  return m ? m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5] : '-';
+}
+function breakdown(wl){
+  var total = Math.max(0, r2(wl));
+  var bgl = Math.floor(total / WL_BGL);
+  var rest = r2(total - bgl * WL_BGL);
+  var dl = Math.floor(rest / WL_DL);
+  return {bgl:bgl, dl:dl, wl:r2(rest - dl * WL_DL)};
+}
+function breakdownText(wl){
+  var b = breakdown(wl);
+  return fmt(b.bgl)+' BGL '+fmt(b.dl)+' DL '+fmt(b.wl)+' WL';
+}
+var toastTimer;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2800);
+}
+
+/* ---------- State ---------- */
+function defaultState(){
+  return {
+    version:1,
+    items:[{id:'fence', blockName:'Fence', seedName:'Fence Seed', blockStock:0, seedStock:5000}],
+    transactions:[],
+    counters:{},
+    settings:{seller:'', mode:'per1000', rate:'25', bpw:'100', disc:'0', discType:'wl', round:'ceil',
+              gemsMode:'gpw', gemsWL:'1', gems:'2000'}
+  };
+}
+
+/* Membersihkan data dari localStorage / file import */
+function sanitize(raw){
+  if (!raw || !Array.isArray(raw.items) || !Array.isArray(raw.transactions)) throw new Error('Format data tidak dikenali');
+  var str = function(v, max){ return String(v == null ? '' : v).slice(0, max || 300); };
+  var n = function(v){ v = Number(v); if (!Number.isFinite(v)) throw new Error('Ada angka yang rusak'); return v; };
+  var base = defaultState();
+  var out = {version:1, items:[], transactions:[], counters:{}, settings:base.settings};
+  raw.items.forEach(function(i){
+    out.items.push({id:str(i.id,40), blockName:str(i.blockName,30), seedName:str(i.seedName,30),
+      blockStock:n(i.blockStock), seedStock:n(i.seedStock)});
+  });
+  raw.transactions.forEach(function(t){
+    out.transactions.push({
+      id:str(t.id,40), no:str(t.no,30), date:str(t.date,16), buyer:str(t.buyer,40), world:str(t.world,40),
+      seller:str(t.seller,40), notes:str(t.notes,300), itemId:str(t.itemId,40),
+      blockName:str(t.blockName,30), seedName:str(t.seedName,30),
+      block:n(t.block), seed:n(t.seed), tariff:str(t.tariff,80),
+      gross:n(t.gross), discount:n(t.discount), total:n(t.total), gemsPerWL:n(t.gemsPerWL),
+      cancelled:!!t.cancelled
+    });
+  });
+  Object.keys(raw.counters || {}).forEach(function(k){
+    if (/^\d{8}$/.test(k)) out.counters[k] = n(raw.counters[k]);
+  });
+  Object.keys(base.settings).forEach(function(k){
+    if (raw.settings && raw.settings[k] != null) out.settings[k] = str(raw.settings[k], 40);
+  });
+  if (!out.items.length) out.items = base.items;
+  return out;
+}
+
+function load(){
+  var raw = null;
+  try {
+    raw = localStorage.getItem(KEY);
+    if (raw) return sanitize(JSON.parse(raw));
+  } catch (e) {
+    try { if (raw) localStorage.setItem(KEY + '-rusak', raw); } catch (e2) {}
+    setTimeout(function(){ toast('Data lama tidak terbaca, memakai data awal'); }, 300);
+  }
+  return defaultState();
+}
+var state = load();
+var viewingId = null;   // nota tersimpan yang sedang ditampilkan
+var noEdited = false;   // nomor nota diubah manual
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+  catch (e) { toast('Gagal menyimpan! Penyimpanan browser penuh atau diblokir. Segera Export JSON.'); return false; }
+}
+var findItem = function(id){ return state.items.filter(function(i){ return i.id === id; })[0]; };
+var findTx = function(id){ return state.transactions.filter(function(t){ return t.id === id; })[0]; };
+
+/* ---------- Perhitungan ---------- */
+function gemsPerWL(){
+  var s = state.settings, gems = num(s.gems);
+  var v = s.gemsMode === 'gpw' ? gems : gems / num(s.gemsWL);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+function calcFee(block){
+  var mode = $('fMode').value;
+  var rate = optNum($('fRate').value), disc = optNum($('fDisc').value);
+  var discType = $('fDiscType').value, round = $('fRound').value;
+  var gross, label, error = '';
+  if (!(rate >= 0)) error = 'Tarif jasa tidak valid.';
+  if (!(disc >= 0)) error = 'Diskon tidak valid.';
+  if (discType === 'pct' && disc > 100) error = 'Diskon persen maksimal 100%.';
+  if (mode === 'flat') {
+    gross = rate; label = 'Flat ' + fmt(rate) + ' WL';
+  } else if (mode === 'per1000') {
+    gross = block / 1000 * rate; label = fmt(rate) + ' WL / 1.000 block';
+  } else {
+    var bpw = num($('fBpw').value);
+    if (!(bpw > 0)) error = 'Isi harga block (block per 1 WL) lebih dari 0.';
+    gross = block / bpw * rate / 100; label = fmt(rate) + '% (harga ' + fmt(bpw) + ' block/WL)';
+  }
+  gross = r2(gross);
+  var discount = r2(Math.min(gross, discType === 'pct' ? gross * disc / 100 : disc));
+  var net = r2(gross - discount);
+  var rounders = {
+    ceil:Math.ceil, near:Math.round, floor:Math.floor,
+    ceil5:function(x){ return Math.ceil(x/5)*5; },
+    ceil10:function(x){ return Math.ceil(x/10)*10; },
+    none:function(x){ return x; }
+  };
+  var total = (rounders[round] || Math.ceil)(net);
+  return {gross:gross, discount:discount, total:total, label:label, error:error};
+}
+
+/* ---------- Nomor nota ---------- */
+function dateKey(dt){ return (dt || nowLocal()).slice(0,10).replace(/-/g,''); }
+function nextNo(dt){
+  var key = dateKey(dt), max = state.counters[key] || 0;
+  state.transactions.forEach(function(t){
+    var m = new RegExp('^GT-' + key + '-(\\d+)$').exec(t.no);
+    if (m) max = Math.max(max, Number(m[1]));
+  });
+  return 'GT-' + key + '-' + pad(max + 1, 3);
+}
+
+/* ---------- Form transaksi ---------- */
+function readDraft(){
+  var item = findItem($('fItem').value) || state.items[0];
+  var block = intVal($('fBlock').value), seed = intVal($('fSeed').value);
+  var fee = calcFee(block > 0 ? block : 0);
+  return {
+    id:'', no:$('fNo').value.trim(), date:$('fDate').value, buyer:$('fBuyer').value.trim(),
+    world:$('fWorld').value.trim(), seller:$('fSeller').value.trim(), notes:$('fNotes').value.trim(),
+    itemId:item.id, blockName:item.blockName, seedName:item.seedName,
+    block:block > 0 ? block : 0, seed:seed > 0 ? seed : 0,
+    tariff:fee.label, gross:fee.gross || 0, discount:fee.discount || 0, total:fee.total || 0,
+    gemsPerWL:gemsPerWL(), cancelled:false, error:fee.error
+  };
+}
+function stat(label, value){ return '<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>'; }
+
+function refreshForm(){
+  var mode = $('fMode').value;
+  $('wrapBpw').hidden = mode !== 'percent';
+  $('lblRate').textContent = mode === 'flat' ? 'Tarif (WL flat)' : mode === 'percent' ? 'Tarif (%)' : 'Tarif (WL per 1.000 block)';
+  var d = readDraft(), item = findItem(d.itemId);
+  var ratio = d.block ? d.seed / d.block : 0;
+  $('txStats').innerHTML =
+    stat('Rasio Seed per Block', d.block ? ratio.toLocaleString('id-ID',{maximumFractionDigits:4}) : '-') +
+    stat('Yield', d.block ? fmt(ratio*100) + '%' : '-') +
+    stat('Biaya jasa', fmt(d.total) + ' WL') +
+    stat('Breakdown', breakdownText(d.total)) +
+    stat('Estimasi Gems', fmt(Math.round(d.total * d.gemsPerWL))) +
+    stat('Stok seed setelah nota', fmt(item.seedStock - d.seed));
+  var warn = d.error;
+  if (d.seed > item.seedStock) warn += (warn ? ' ' : '') + 'Stok ' + item.seedName + ' kurang ' + fmt(d.seed - item.seedStock) + ' (tersedia ' + fmt(item.seedStock) + ').';
+  $('txAlert').textContent = warn;
+  renderReceipt();
+}
+
+function rememberTariff(){
+  var s = state.settings;
+  s.seller = $('fSeller').value; s.mode = $('fMode').value; s.rate = $('fRate').value; s.bpw = $('fBpw').value;
+  s.disc = $('fDisc').value; s.discType = $('fDiscType').value; s.round = $('fRound').value;
+  save();
+}
+function applySettings(){
+  var s = state.settings;
+  $('fSeller').value = s.seller; $('fMode').value = s.mode; $('fRate').value = s.rate; $('fBpw').value = s.bpw;
+  $('fDisc').value = s.disc; $('fDiscType').value = s.discType; $('fRound').value = s.round;
+  $('gMode').value = s.gemsMode; $('gWL').value = s.gemsWL; $('gGems').value = s.gems;
+}
+function newDraft(sample){
+  viewingId = null; noEdited = false;
+  $('fDate').value = nowLocal();
+  $('fNo').value = nextNo($('fDate').value);
+  ['fBuyer','fWorld','fNotes','fBlock','fSeed'].forEach(function(id){ $(id).value = ''; });
+  if (sample) {
+    var fence = state.items.filter(function(i){ return i.blockName.toLowerCase() === 'fence'; })[0];
+    if (fence) $('fItem').value = fence.id; else toast('Item Fence tidak ada, contoh memakai item terpilih');
+    $('fBuyer').value = 'PembeliContoh';
+    $('fWorld').value = 'WORLDCONTOH';
+    $('fNotes').value = 'Contoh: Fence 10.000 ditukar Fence Seed 2.700';
+    $('fBlock').value = '10.000';
+    $('fSeed').value = '2.700';
+  }
+  refreshForm();
+}
+
+$('txForm').addEventListener('input', function(e){
+  if (e.target.id === 'fNo') noEdited = true;
+  if (e.target.id === 'fDate' && !noEdited) $('fNo').value = nextNo($('fDate').value);
+  viewingId = null;
+  rememberTariff();
+  refreshForm();
+});
+
+$('txForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var d = readDraft(), item = findItem(d.itemId);
+  if (!d.date) return toast('Isi tanggal & jam');
+  if (!d.no) return toast('Isi nomor nota');
+  if (state.transactions.some(function(t){ return t.no === d.no; })) {
+    if (noEdited) return toast('Nomor nota sudah dipakai');
+    d.no = nextNo(d.date);
+  }
+  if (!d.buyer) return toast('Isi GrowID / nama pembeli');
+  if (!d.block || !d.seed) return toast('Block dan seed harus bilangan bulat lebih dari 0');
+  if (d.error) return toast(d.error);
+  if (d.seed > item.seedStock &&
+      !confirm('Stok ' + item.seedName + ' hanya ' + fmt(item.seedStock) + ', dibutuhkan ' + fmt(d.seed) +
+               '.\nTetap simpan? Stok akan menjadi minus.')) return;
+  delete d.error;
+  d.id = uid();
+  item.blockStock += d.block;
+  item.seedStock -= d.seed;
+  state.transactions.unshift(d);
+  var m = /^GT-(\d{8})-(\d+)$/.exec(d.no);
+  if (m) state.counters[m[1]] = Math.max(state.counters[m[1]] || 0, Number(m[2]));
+  if (save()) toast('Nota ' + d.no + ' disimpan, stok diperbarui');
+  renderAll();
+  newDraft(false);
+  viewingId = d.id;
+  renderReceipt();
+  $('receipt').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* ---------- Nota virtual (satu sumber untuk HTML, teks, PNG) ---------- */
+function currentTx(){ return (viewingId && findTx(viewingId)) || readDraft(); }
+function receiptRows(t){
+  var rows = [], c = function(x, big){ rows.push({c:x, big:big}); }, hr = function(){ rows.push({hr:true}); };
+  var kv = function(k, v, strong){ rows.push({k:k, v:v, strong:strong}); };
+  if (!t.id) c('PRATINJAU - BELUM DISIMPAN');
+  if (t.cancelled) c('*** DIBATALKAN ***');
+  c('GROWTOPIA BLOCK-TO-SEED', true);
+  c('Nota Jasa Tukar');
+  hr();
+  kv('No', t.no || '-'); kv('Tanggal', fmtDate(t.date)); kv('Seller', t.seller || '-');
+  kv('Pembeli', t.buyer || '-'); kv('World', t.world || '-');
+  hr();
+  kv('Setor ' + t.blockName, fmt(t.block));
+  kv('Terima ' + t.seedName, fmt(t.seed));
+  kv('Seed/Block', t.block ? (t.seed/t.block).toLocaleString('id-ID',{maximumFractionDigits:4}) + ' (' + fmt(t.seed/t.block*100) + '%)' : '-');
+  hr();
+  kv('Tarif', t.tariff);
+  kv('Subtotal', fmt(t.gross) + ' WL');
+  kv('Diskon', fmt(t.discount) + ' WL');
+  var adj = r2(t.total - (t.gross - t.discount));
+  if (adj) kv('Pembulatan', (adj > 0 ? '+' : '') + fmt(adj) + ' WL');
+  kv('TOTAL JASA', fmt(t.total) + ' WL', true);
+  kv('Bayar', breakdownText(t.total), true);
+  if (t.gemsPerWL) kv('Estimasi Gems', fmt(Math.round(t.total * t.gemsPerWL)));
+  if (t.notes) { hr(); kv('Catatan', t.notes); }
+  hr();
+  c('Terima kasih!');
+  return rows;
+}
+function renderReceipt(){
+  $('receipt').innerHTML = receiptRows(currentTx()).map(function(r){
+    if (r.hr) return '<hr>';
+    if (r.c !== undefined) {
+      var stamp = /PRATINJAU|DIBATALKAN/.test(r.c);
+      return '<div class="' + (stamp ? 'stamp' : 'c' + (r.big ? ' title' : '')) + '">' + esc(r.c) + '</div>';
+    }
+    return '<div class="kv' + (r.strong ? ' strong' : '') + '"><span>' + esc(r.k) + '</span><span>' + esc(r.v) + '</span></div>';
+  }).join('');
+  $('btnBack').hidden = !viewingId;
+}
+function receiptText(t){
+  return receiptRows(t).map(function(r){
+    if (r.hr) return '------------------------------';
+    if (r.c !== undefined) return r.c;
+    return r.k + ': ' + r.v;
+  }).join('\n');
+}
+
+function showModal(node){
+  $('modalBody').innerHTML = '';
+  $('modalBody').appendChild(node);
+  $('modal').classList.add('show');
+}
+$('btnClose').onclick = function(){ $('modal').classList.remove('show'); };
+
+$('btnPrint').onclick = function(){
+  if (typeof window.print === 'function') window.print();
+  else toast('Browser ini tidak mendukung cetak. Gunakan Salin Teks atau PNG.');
+};
+$('btnBack').onclick = function(){ viewingId = null; refreshForm(); };
+
+$('btnCopy').onclick = function(){
+  var text = receiptText(currentTx());
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    showModal(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (ok) { $('modal').classList.remove('show'); toast('Teks nota disalin'); }
+    else toast('Tekan lama lalu pilih Salin');
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function(){ toast('Teks nota disalin'); }, fallback);
+  } else fallback();
+};
+
+function drawReceipt(t){
+  var W = 420, P = 18, LH = 19, S = 2;
+  var cv = document.createElement('canvas');
+  var x = cv.getContext('2d');
+  if (!x) throw new Error('Canvas tidak didukung');
+  var font = function(r){ return (r.strong || r.big ? 'bold 14px ' : '13px ') + 'Menlo, Consolas, monospace'; };
+  function wrap(text, max){
+    var lines = [], line = '';
+    String(text).split(/\s+/).forEach(function(word){
+      var test = line ? line + ' ' + word : word;
+      if (x.measureText(test).width <= max) { line = test; return; }
+      if (line) lines.push(line);
+      line = '';
+      Array.from(word).forEach(function(ch){
+        if (x.measureText(line + ch).width > max) { lines.push(line); line = ''; }
+        line += ch;
+      });
+    });
+    lines.push(line);
+    return lines;
+  }
+  var ops = [], y = P + 12;
+  receiptRows(t).forEach(function(r){
+    x.font = font(r);
+    if (r.hr) { ops.push({hr:true, y:y - 6}); y += 12; return; }
+    if (r.c !== undefined) {
+      wrap(r.c, W - 2*P).forEach(function(l){ ops.push({t:l, x:W/2, y:y, a:'center', f:font(r)}); y += LH; });
+      return;
+    }
+    ops.push({t:r.k, x:P, y:y, a:'left', f:font(r)});
+    var kw = x.measureText(r.k).width + 12, max = W - 2*P - kw;
+    if (max < 130) { y += LH; max = W - 2*P; }
+    wrap(r.v, max).forEach(function(l){ ops.push({t:l, x:W-P, y:y, a:'right', f:font(r)}); y += LH; });
+  });
+  cv.width = W*S; cv.height = (y + P)*S;
+  x.scale(S, S);
+  x.fillStyle = '#fdfdf8'; x.fillRect(0, 0, W, y + P);
+  x.fillStyle = '#14201d'; x.strokeStyle = '#6b7f7a';
+  ops.forEach(function(o){
+    if (o.hr) { x.setLineDash([4,3]); x.beginPath(); x.moveTo(P, o.y); x.lineTo(W-P, o.y); x.stroke(); return; }
+    x.font = o.f; x.textAlign = o.a; x.fillText(o.t, o.x, o.y);
+  });
+  return cv;
+}
+function imageFallback(cv){
+  var wrap = document.createElement('div');
+  var p = document.createElement('p'); p.textContent = 'Tekan lama (atau klik kanan) gambar untuk menyimpan.';
+  var img = document.createElement('img'); img.alt = 'Nota'; img.src = cv.toDataURL('image/png'); img.width = 420;
+  wrap.appendChild(p); wrap.appendChild(img);
+  showModal(wrap);
+}
+function download(blob, name){
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+$('btnPng').onclick = function(){
+  var t = currentTx(), cv;
+  var name = 'nota-' + (t.no || 'draf').replace(/[^\w-]/g,'_') + '.png';
+  try {
+    cv = drawReceipt(t);
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+    if (!cv.toBlob || !('download' in HTMLAnchorElement.prototype) || ios) return imageFallback(cv);
+    cv.toBlob(function(blob){
+      if (blob) { download(blob, name); toast('PNG diunduh'); } else imageFallback(cv);
+    }, 'image/png');
+  } catch (e) {
+    toast('PNG tidak didukung. Gunakan Cetak / Save PDF.');
+  }
+};
+
+/* ---------- Stok ---------- */
+function renderItems(){
+  ['fItem','sItem'].forEach(function(id){
+    var sel = $(id), prev = sel.value;
+    sel.innerHTML = state.items.map(function(i){
+      return '<option value="'+esc(i.id)+'">'+esc(i.blockName)+' → '+esc(i.seedName)+'</option>';
+    }).join('');
+    if (findItem(prev)) sel.value = prev;
+  });
+  $('stockList').innerHTML = state.items.map(function(i){
+    return '<div class="entry" data-id="'+esc(i.id)+'">' +
+      '<div class="row">' +
+      '<label>Nama block<input data-f="blockName" maxlength="30" value="'+esc(i.blockName)+'"></label>' +
+      '<label>Stok block<input data-f="blockStock" inputmode="numeric" value="'+fmt(i.blockStock)+'"'+(i.blockStock<0?' class="neg"':'')+'></label>' +
+      '</div><div class="row">' +
+      '<label>Nama seed<input data-f="seedName" maxlength="30" value="'+esc(i.seedName)+'"></label>' +
+      '<label>Stok seed<input data-f="seedStock" inputmode="numeric" value="'+fmt(i.seedStock)+'"'+(i.seedStock<0?' class="neg"':'')+'></label>' +
+      '</div><div class="btns"><button type="button" class="primary small" data-act="set">Simpan perubahan</button>' +
+      '<button type="button" class="danger small" data-act="del">Hapus item</button></div></div>';
+  }).join('');
+}
+$('stockList').addEventListener('click', function(e){
+  var act = e.target.dataset.act;
+  if (!act) return;
+  var box = e.target.closest('.entry'), item = findItem(box.dataset.id);
+  var val = function(f){ return box.querySelector('[data-f="'+f+'"]').value.trim(); };
+  if (act === 'set') {
+    var bn = val('blockName'), sn = val('seedName');
+    /* stok minus yang tidak diubah tetap boleh disimpan */
+    var read = function(f){ return val(f) === fmt(item[f]) ? item[f] : intVal(val(f)); };
+    var bs = read('blockStock'), ss = read('seedStock');
+    if (!bn || !sn) return toast('Nama tidak boleh kosong');
+    if (Number.isNaN(bs) || Number.isNaN(ss)) return toast('Stok harus bilangan bulat 0 atau lebih');
+    item.blockName = bn; item.seedName = sn; item.blockStock = bs; item.seedStock = ss;
+    if (save()) toast('Stok disimpan');
+  } else {
+    if (state.items.length === 1) return toast('Minimal harus ada 1 item');
+    if (state.transactions.some(function(t){ return t.itemId === item.id && !t.cancelled; }))
+      return toast('Item masih dipakai nota aktif. Batalkan/hapus notanya dulu.');
+    if (!confirm('Hapus item ' + item.blockName + '?')) return;
+    state.items = state.items.filter(function(i){ return i !== item; });
+    save();
+  }
+  renderAll();
+});
+$('itemForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var bn = $('nBlock').value.trim(), sn = $('nSeed').value.trim() || bn + ' Seed';
+  var bs = intVal($('nBlockStock').value || '0'), ss = intVal($('nSeedStock').value || '0');
+  if (!bn) return toast('Isi nama block');
+  if (Number.isNaN(bs) || Number.isNaN(ss)) return toast('Stok harus bilangan bulat 0 atau lebih');
+  if (state.items.some(function(i){ return i.blockName.toLowerCase() === bn.toLowerCase(); })) return toast('Item sudah ada');
+  state.items.push({id:uid(), blockName:bn, seedName:sn, blockStock:bs, seedStock:ss});
+  if (save()) toast(bn + ' ditambahkan');
+  e.target.reset();
+  renderAll();
+});
+
+/* ---------- Kalkulator ---------- */
+var FACTOR = {cWL:1, cDL:WL_DL, cBGL:WL_BGL};
+function plain(n){ return n.toLocaleString('id-ID',{maximumFractionDigits:6}); }
+Object.keys(FACTOR).forEach(function(src){
+  $(src).addEventListener('input', function(){
+    var v = num($(src).value), ok = v >= 0;
+    Object.keys(FACTOR).forEach(function(id){
+      if (id !== src) $(id).value = ok ? plain(v * FACTOR[src] / FACTOR[id]) : '';
+    });
+    $('cBreak').textContent = ok ? 'Breakdown: ' + breakdownText(v * FACTOR[src]) : '';
+  });
+});
+function renderGems(){
+  var mode = state.settings.gemsMode, rate = gemsPerWL();
+  $('wrapGwl').hidden = mode === 'gpw';
+  $('lblGems').textContent = mode === 'gpw' ? 'Gems per 1 WL' : 'Jumlah Gems';
+  $('gInfo').textContent = rate ? '1 WL ≈ ' + fmt(rate) + ' Gems · 1 DL ≈ ' + fmt(rate*WL_DL) + ' · 1 BGL ≈ ' + fmt(rate*WL_BGL) : 'Isi rate lebih dari 0.';
+}
+function convertGems(src){
+  var rate = gemsPerWL(), dst = src === 'gcWL' ? 'gcGems' : 'gcWL', v = num($(src).value);
+  $(dst).value = rate && v >= 0 ? fmt(src === 'gcWL' ? v * rate : v / rate) : '';
+}
+['gcWL','gcGems'].forEach(function(id){ $(id).addEventListener('input', function(){ convertGems(id); }); });
+['gMode','gWL','gGems'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    state.settings.gemsMode = $('gMode').value;
+    state.settings.gemsWL = $('gWL').value;
+    state.settings.gems = $('gGems').value;
+    save(); renderGems(); convertGems('gcWL'); refreshForm(); renderSim();
+  });
+});
+function simValues(){
+  var block = intVal($('sBlock').value), y = num($('sYield').value);
+  return {block:block, yield:y, ok:block > 0 && y >= 0, seed:Math.floor(block * y / 100 + 1e-9)};
+}
+function renderSim(){
+  var s = simValues(), item = findItem($('sItem').value) || state.items[0];
+  if (!s.ok) { $('sStats').innerHTML = stat('Info', 'Isi jumlah block dan yield'); return; }
+  var fee = calcFee(s.block);
+  if (fee.error) { $('sStats').innerHTML = stat('Info', fee.error); return; }
+  $('sStats').innerHTML =
+    stat('Perkiraan seed', fmt(s.seed)) +
+    stat('Stok seed cukup?', s.seed <= item.seedStock ? 'Cukup' : 'Kurang ' + fmt(s.seed - item.seedStock)) +
+    stat('Biaya jasa', fmt(fee.total) + ' WL') +
+    stat('Breakdown', breakdownText(fee.total)) +
+    stat('Estimasi Gems', fmt(Math.round(fee.total * gemsPerWL())));
+}
+['sItem','sBlock','sYield'].forEach(function(id){ $(id).addEventListener('input', renderSim); });
+$('btnUseSim').onclick = function(){
+  var s = simValues();
+  if (!s.ok || !s.seed) return toast('Simulasi belum lengkap');
+  $('fItem').value = $('sItem').value;
+  $('fBlock').value = fmt(s.block);
+  $('fSeed').value = fmt(s.seed);
+  viewingId = null;
+  openTab('nota');
+  refreshForm();
+};
+
+/* ---------- Riwayat ---------- */
+function renderHistory(){
+  var q = $('hSearch').value.trim().toLowerCase();
+  var active = state.transactions.filter(function(t){ return !t.cancelled; });
+  var sum = function(k){ return active.reduce(function(a,t){ return a + t[k]; }, 0); };
+  $('hStats').innerHTML = stat('Nota aktif', fmt(active.length)) + stat('Total jasa', breakdownText(sum('total'))) +
+    stat('Total block masuk', fmt(sum('block'))) + stat('Total seed keluar', fmt(sum('seed')));
+  var list = state.transactions.filter(function(t){
+    return !q || (t.no+' '+t.buyer+' '+t.world).toLowerCase().indexOf(q) >= 0;
+  });
+  $('history').innerHTML = list.map(function(t){
+    return '<div class="entry' + (t.cancelled ? ' cancelled' : '') + '" data-id="'+esc(t.id)+'">' +
+      '<b>'+esc(t.no)+'</b>' + (t.cancelled ? '<span class="tag">Dibatalkan</span>' : '') +
+      '<div>'+esc(fmtDate(t.date))+' · '+esc(t.buyer)+' · '+esc(t.world || '-')+'</div>' +
+      '<div>'+fmt(t.block)+' '+esc(t.blockName)+' → '+fmt(t.seed)+' '+esc(t.seedName)+' · '+fmt(t.total)+' WL</div>' +
+      '<div class="btns"><button type="button" class="small" data-act="view">Lihat nota</button>' +
+      (t.cancelled ? '' : '<button type="button" class="small" data-act="cancel">Batalkan</button>') +
+      '<button type="button" class="small danger" data-act="del">Hapus</button></div></div>';
+  }).join('') || '<p class="note">Belum ada transaksi.</p>';
+}
+$('hSearch').addEventListener('input', renderHistory);
+
+/* Mengembalikan stok dari sebuah nota aktif. false = dibatalkan pengguna */
+function restoreStock(t){
+  var item = findItem(t.itemId);
+  if (!item) { toast('Item nota ini tidak ditemukan, stok tidak bisa dikembalikan'); return false; }
+  if (item.blockStock - t.block < 0 &&
+      !confirm('Stok ' + item.blockName + ' akan menjadi minus (mungkin sudah diedit manual). Lanjutkan?')) return false;
+  item.blockStock -= t.block;
+  item.seedStock += t.seed;
+  return true;
+}
+$('history').addEventListener('click', function(e){
+  var act = e.target.dataset.act;
+  if (!act) return;
+  var t = findTx(e.target.closest('.entry').dataset.id);
+  if (!t) return;
+  if (act === 'view') { viewingId = t.id; openTab('nota'); renderReceipt(); $('receipt').scrollIntoView(); return; }
+  if (act === 'cancel') {
+    if (!confirm('Batalkan nota ' + t.no + '? Stok akan dikembalikan.') || !restoreStock(t)) return;
+    t.cancelled = true;
+    if (save()) toast('Nota dibatalkan, stok dikembalikan');
+  } else {
+    if (!confirm('Hapus permanen nota ' + t.no + '?' + (t.cancelled ? '' : ' Stok akan dikembalikan.'))) return;
+    if (!t.cancelled && !restoreStock(t)) return;
+    state.transactions = state.transactions.filter(function(x){ return x !== t; });
+    if (viewingId === t.id) viewingId = null;
+    if (save()) toast('Nota dihapus');
+  }
+  renderAll();
+  if (!noEdited) $('fNo').value = nextNo($('fDate').value);
+  refreshForm();
+});
+
+/* ---------- Data ---------- */
+$('btnExport').onclick = function(){
+  download(new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}),
+           'gt-backup-' + dateKey() + '.json');
+  toast('Backup diekspor');
+};
+$('btnImport').onclick = function(){ $('fileImport').click(); };
+$('fileImport').addEventListener('change', function(e){
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var data = sanitize(JSON.parse(reader.result));
+      if (!confirm('Import akan MENGGANTI semua data (' + data.transactions.length + ' nota di file). Lanjutkan?')) return;
+      state = data;
+      save(); applySettings(); renderAll(); newDraft(false);
+      toast('Data diimport');
+    } catch (err) { toast('Import gagal: ' + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+$('btnReset').onclick = function(){
+  if (!confirm('Reset SEMUA stok, riwayat, dan pengaturan ke awal? Tidak bisa dibatalkan.')) return;
+  state = defaultState();
+  save(); applySettings(); renderAll(); newDraft(true);
+  toast('Data direset');
+};
+
+/* ---------- Navigasi & init ---------- */
+function openTab(name){
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+  document.querySelectorAll('.tab').forEach(function(s){ s.classList.toggle('active', s.id === 'tab-' + name); });
+  if (name === 'kalk') renderSim();
+  window.scrollTo(0, 0);
+}
+document.querySelector('nav').addEventListener('click', function(e){
+  if (e.target.dataset.tab) openTab(e.target.dataset.tab);
+});
+$('btnSample').onclick = function(){ newDraft(true); };
+$('btnNew').onclick = function(){ newDraft(false); };
+
+function renderAll(){ renderItems(); renderHistory(); renderGems(); renderSim(); refreshForm(); }
+
+/* Sinkron bila app dibuka di dua tab */
+window.addEventListener('storage', function(e){
+  if (e.key !== KEY) return;
+  state = load(); applySettings(); renderAll();
+  if (!noEdited) $('fNo').value = nextNo($('fDate').value);
+  refreshForm();
+});
+
+applySettings();
+renderItems();
+renderHistory();
+renderGems();
+newDraft(state.transactions.length === 0);
+renderSim();
+
+/* ---------- PWA ---------- */
+var installEvent = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); installEvent = e; $('btnInstall').hidden = false;
+});
+$('btnInstall').onclick = function(){
+  if (!installEvent) return;
+  installEvent.prompt(); installEvent = null; $('btnInstall').hidden = true;
+};
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
